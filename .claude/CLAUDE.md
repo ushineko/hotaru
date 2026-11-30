@@ -216,8 +216,12 @@ marketing language.
 
 ## Git
 
-None of this is enforced by GitHub; it is the convention across the
-ushineko repositories.
+The list below is the convention across the ushineko repositories, not
+something GitHub checks. GitHub does protect `main`: a PR needs one
+approving review and every conversation resolved, and force pushes and
+deletion are refused. Admins are exempt, and the maintainer cannot approve
+their own PR, so a PR the maintainer has approved for merging lands with
+`gh pr merge <n> --merge --admin --delete-branch`.
 
 - Work happens on a branch (`feat/`, `fix/`, `chore/`, `docs/` and a short
   slug) and lands on `main` through a PR. A worktree per branch is
