@@ -36,6 +36,9 @@ type SystemSection struct {
 	// loaded and cooling are the cards that follow the machine, held so
 	// Tick can refill them without the section being rebuilt.
 	loaded, cooling *fyne.Container
+	// reset is the cooler card's Reset button, made once per Build so Tick
+	// refills the card with the same one (spec 088). Nil with no cooler.
+	reset fyne.CanvasObject
 }
 
 // OpenSystem gives a section its app, which the shell normally does. For
@@ -105,9 +108,18 @@ func (s *SystemSection) Tick(got Snapshot) {
 		s.loaded.Refresh()
 	}
 	if s.cooling != nil {
-		s.cooling.Objects = []fyne.CanvasObject{coolingCard(got)}
+		s.cooling.Objects = []fyne.CanvasObject{s.coolerCard(got)}
 		s.cooling.Refresh()
 	}
+}
+
+// coolerCard is the cooler's card with its Reset button, where there is a
+// cooler to reset.
+func (s *SystemSection) coolerCard(got Snapshot) fyne.CanvasObject {
+	if _, ok := cooler(got); !ok || s.reset == nil {
+		return coolingCard(got)
+	}
+	return coolingCard(got, s.reset)
 }
 
 // Build draws what is loaded, the cooler, and every device this machine has.
@@ -133,7 +145,11 @@ func (s *SystemSection) Build(sh *shell.Shell) fyne.CanvasObject {
 		slots are refilled by Tick instead: six widgets rather than sixty.
 	*/
 	s.loaded = container.NewStack(loaded(got))
-	s.cooling = container.NewStack(coolingCard(got))
+	s.reset = nil
+	if c, ok := cooler(got); ok {
+		s.reset = resetCooler(sh, s.app.client, c.Device)
+	}
+	s.cooling = container.NewStack(s.coolerCard(got))
 
 	body := []fyne.CanvasObject{title("This machine"), s.loaded, s.cooling}
 	for _, device := range got.Devices {

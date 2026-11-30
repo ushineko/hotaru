@@ -214,3 +214,67 @@ func (p *FramePanel) Moves() int {
 	defer p.mu.Unlock()
 	return len(p.moves)
 }
+
+/*
+Resettable is a FramePanel that can be reset, as the Kraken Elite's is through
+sanshoku (spec 088). Reset counts the reset, calls OnReset, and makes every
+later reading and frame sanshoku.ErrGone, as the driver does. Refused is what
+Reset returns while it is set; the device is gone either way.
+*/
+type Resettable struct {
+	*FramePanel
+
+	Refused error
+	OnReset func()
+
+	resetMu sync.Mutex
+	resets  int
+	gone    bool
+}
+
+var _ sanshoku.Resetter = (*Resettable)(nil)
+
+// NewResettable is a cooler whose panel takes frames and that can be reset.
+func NewResettable() *Resettable { return &Resettable{FramePanel: NewFramePanel()} }
+
+// Reset ends the handle and reports Refused.
+func (r *Resettable) Reset(context.Context) error {
+	r.resetMu.Lock()
+	r.resets++
+	r.gone = true
+	hook := r.OnReset
+	r.resetMu.Unlock()
+	if hook != nil {
+		hook()
+	}
+	return r.Refused
+}
+
+// Resets is how many times the cooler was reset.
+func (r *Resettable) Resets() int {
+	r.resetMu.Lock()
+	defer r.resetMu.Unlock()
+	return r.resets
+}
+
+func (r *Resettable) isGone() bool {
+	r.resetMu.Lock()
+	defer r.resetMu.Unlock()
+	return r.gone
+}
+
+// Status is ErrGone after a reset.
+func (r *Resettable) Status(ctx context.Context) (cooling.Status, error) {
+	if r.isGone() {
+		return cooling.Status{}, sanshoku.ErrGone
+	}
+	return r.FramePanel.Status(ctx)
+}
+
+// Stream is ErrGone after a reset.
+func (r *Resettable) Stream(ctx context.Context, img image.Image) error {
+	if r.isGone() {
+		return sanshoku.ErrGone
+	}
+	return r.FramePanel.Stream(ctx, img)
+}

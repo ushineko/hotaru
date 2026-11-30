@@ -83,6 +83,7 @@ func TestEveryRouteTheServiceServesIsReachableFromTheCommandLine(t *testing.T) {
 		{"preview", "renew", "nosuchtoken"},
 		{"preview", "release", "nosuchtoken"},
 		{"reconcile"},
+		{"device", "reset", "parity"},
 		{"light", "rescan"},
 		{"light", "release", "parity"},
 		{"light", "length", "maximus/Addressable 1", "4"},

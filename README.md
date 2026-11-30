@@ -318,6 +318,18 @@ MIT. See [LICENSE](LICENSE).
 
 ## Changelog
 
+### Unreleased
+
+- **Reset the cooler when its screen stops drawing** (spec 088,
+  [#249](https://github.com/ushineko/hotaru/issues/249)). After a night of
+  failed frame writes, a Kraken's panel took every new frame and drew none of
+  them. Only unplugging it fixed it. `hotaru device reset <name>`, the System
+  section's Reset button on the cooler's card, and `POST
+  /v1/devices/{name}/reset` now reset it over USB. hotaru finds it again and
+  puts back the dashboard and the lights. The failed writes are fixed too:
+  sanshoku 0.7.0 sends frames in 64 KiB transfers, which a busy machine can
+  always allocate.
+
 ### 2.3.4 (2026-11-23)
 
 - **The Effects dialog applies and saves** (spec 087,

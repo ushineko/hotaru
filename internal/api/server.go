@@ -36,6 +36,7 @@ func Routes() []string {
 	return []string{
 		"GET /" + Version + "/health",
 		"GET /" + Version + "/devices",
+		"POST /" + Version + "/devices/{name}/reset",
 		"GET /" + Version + "/status",
 		"GET /" + Version + "/cooling",
 		"POST /" + Version + "/screen",
@@ -112,6 +113,25 @@ func Handler(svc *service.Service) http.Handler {
 			out.Devices = append(out.Devices, describe(view))
 		}
 		write(w, http.StatusOK, out)
+	})
+
+	/*
+		A reset that ran and whose device has not come back yet is a 200 with
+		back false: the reset happened, and the service is still looking. A
+		device hotaru draws and cannot reset is a 409, and nothing is written
+		to it (spec 088).
+	*/
+	mux.HandleFunc("POST /"+Version+"/devices/{name}/reset", func(w http.ResponseWriter, r *http.Request) {
+		done, err := svc.ResetDevice(r.Context(), r.PathValue("name"))
+		if errors.Is(err, service.ErrCannotReset) {
+			write(w, http.StatusConflict, Error{Error: err.Error()})
+			return
+		}
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		write(w, http.StatusOK, ResetResponse{Device: done.Device, Back: done.Back, TookMS: done.Took.Milliseconds()})
 	})
 
 	mux.HandleFunc("POST /"+Version+"/lighting/apply", func(w http.ResponseWriter, r *http.Request) {
