@@ -2,7 +2,7 @@
 
 *lights, cooler, action!*
 
-**Version**: 2.3.4
+**Version**: 2.4.0
 
 RGB lighting and AIO cooler control for Linux and Windows, as a CLI, a
 background service and a desktop GUI.
@@ -318,7 +318,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Changelog
 
-### Unreleased
+### 2.4.0 (2026-11-30)
 
 - **Reset the cooler when its screen stops drawing** (spec 088,
   [#249](https://github.com/ushineko/hotaru/issues/249)). After a night of
