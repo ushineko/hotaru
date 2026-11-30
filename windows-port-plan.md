@@ -45,12 +45,68 @@ passes.
 - **Found on the way:** LibreHardwareMonitor starting after OpenRGB stopped
   the MSI board's strip (#197). Closed on 2026-11-29 as not planned, since
   hotaru no longer uses OpenRGB. Whether LibreHardwareMonitor disturbs the
-  PawnIO helper's writes is unmeasured. The first request after an OpenRGB restart failing
-  (#198) is closed.
+  PawnIO helper's writes is unmeasured. The first request after an OpenRGB
+  restart failing (#198) is closed.
 - **Not started:** items 2 (readings), 4 (hotkeys, now a client in the
   user's session calling the API), 5 and 6 (phase 2), sleep and resume on
-  Windows. Item 2's sanshoku dependency (spec 018) is the first thing to
-  check against the current sanshoku release.
+  Windows. See the TODO below.
+- **Checks on Linux, 2026-11-29, at `03ffd0b`:** `make test`, `make lint`
+  and `make lint-windows` pass on the Linux development machine.
+
+## TODO
+
+Written 2026-11-29. Only #199 has an issue; the rest need one each before a
+spec, per the project's convention. The VM for phase 2 is not available at
+the moment, so the first two groups come first.
+
+### On this machine, without the VM
+
+- [ ] **Readings (item 2).** sanshoku 0.6.2, which `go.mod` already
+      requires, has `gpu` and `lhm` (sanshoku spec 018); no hotaru code
+      imports them yet. Write CPU load (`GetSystemTimes`) and memory
+      (`GlobalMemoryStatusEx`) in hotaru, and Windows sources for
+      `internal/readings` and the cooler's temperatures. Start any child
+      process (`nvidia-smi`) with `CREATE_NO_WINDOW`. Measure the cost at
+      the dashboard's two-second tick.
+- [ ] **Hotkeys (item 4).** `internal/desktop` has no Windows files. The
+      service runs in session 0, so hotkeys need a client in the signed-in
+      user's session that registers them (`RegisterHotKey`) and calls the
+      API. The item 4 text below still describes a hidden window inside the
+      service, which no longer applies.
+- [ ] **Sleep and resume on Windows.** No work item exists yet. Write one:
+      what the service hears (power broadcasts through the service control
+      handler), and what it puts back on resume.
+- [ ] **Spec 067's last criterion.** A second local Windows user cannot
+      connect to the socket. Needs a second account on this machine.
+- [ ] **Razer Basilisk Ultimate and its dock on 2.x.** Listed in
+      `docs/hardware.md` as not yet checked since OpenRGB was removed.
+- [ ] **LibreHardwareMonitor and the PawnIO helper.** Start
+      LibreHardwareMonitor while the helper draws the board's strip, and
+      see whether the strip stops. This is what remains of #197.
+- [ ] **The F75's battery cost** of a firmware effect and a drawn frame
+      (#199).
+- [ ] **Publish the installer (item 7).** `make installer` builds it, but
+      releases carry no Windows installer. Decide where it is attached and
+      add it to the release steps.
+
+### Phase 2, in the Windows VM on the development machine
+
+- [ ] **Cooler telemetry and the Apex (item 5).** Live checks of the
+      Kraken's telemetry and the Apex's frames and 56 ms pace on Windows. A
+      presence check for an idle Apex that rebooted, which is a sanshoku
+      change first. Measure contention with NZXT CAM and SteelSeries GG.
+      Twin matching against OpenRGB's locations no longer applies.
+- [ ] **The Kraken's screen (item 6).** sanshoku's `usbfs` has no Windows
+      backend. Measure which driver Windows binds to the bulk interface,
+      then a WinUSB backend in sanshoku. Can be dropped without affecting
+      the rest.
+
+### Not Windows, but open
+
+- [ ] Spec 076's live run after #217, with someone watching.
+- [ ] Spec 073: its last criterion (a tagged sanshoku release carrying
+      sanshoku specs 024 and 025) is met by 0.6.2, which `go.mod` requires.
+      Tick it and mark the spec COMPLETE.
 
 ## Summary
 
