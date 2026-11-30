@@ -928,13 +928,43 @@ $ curl -s --unix-socket … -X POST -d '{"device":"apex"}' http://hotaru/v1/ligh
 `device` is any part of the name. A name that matches no canvas device is a
 404, and the error lists the devices hotaru draws.
 
+## POST /v1/devices/{name}/reset
+
+Resets a device as unplugging it and plugging it back in would, without
+cutting its power (spec 088). For a cooler screen that takes frames and draws
+none of them. hotaru never does this on its own. The cooler is the only
+device it can reset.
+
+The service resets the device, then waits up to 15 seconds for it to come
+back. Once it is back, hotaru puts back what it was showing: the dashboard or
+picture, and its lights.
+
+```console
+$ curl -s --unix-socket … -X POST "http://hotaru/v1/devices/NZXT%20Kraken%20Elite%20V2/reset"
+{
+  "device": "NZXT Kraken Elite V2",
+  "back": true,
+  "took_ms": 1040
+}
+```
+
+`{name}` is the whole name, as `GET /v1/devices` lists it. A cooler that has
+not come back within the wait is a 200 with `back` false: the reset happened,
+and the service is still looking for it. A device hotaru draws and cannot
+reset is a 409, and nothing is written to it. A name that is no device is a
+404.
+
+Pump and fan curves that another program set may not survive a reset. hotaru
+does not set them, so it does not put them back.
+
 ## Status codes
 
 | Code | When |
 |---|---|
 | 200 | the request was understood, whatever the devices did with it |
 | 400 | the request does not decode, or names a colour or target that does not parse. Nothing is written |
-| 404 | a release names a device that hotaru does not draw |
+| 404 | a release or a reset names a device that hotaru does not draw |
+| 409 | a reset names a device that hotaru cannot reset. Nothing is written |
 | 500 | the hardware went wrong |
 
 A device that is not there is a 404, not a 500. The client asked for

@@ -129,6 +129,13 @@ func (c *Client) Reconcile(ctx context.Context) (RestoreResponse, error) {
 	return out, err
 }
 
+// Reset resets a device by name and waits for it to come back (spec 088).
+func (c *Client) Reset(ctx context.Context, device string) (ResetResponse, error) {
+	var out ResetResponse
+	err := c.do(ctx, http.MethodPost, "/"+Version+"/devices/"+url.PathEscape(device)+"/reset", struct{}{}, &out)
+	return out, err
+}
+
 // Reload re-reads the rules file and reports what was wrong with it.
 func (c *Client) Reload(ctx context.Context) (ReloadResponse, error) {
 	var out ReloadResponse

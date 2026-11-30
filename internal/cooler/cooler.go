@@ -240,10 +240,47 @@ func (c *Cooler) draw(call func(screen.Panel) error) error {
 // daemon can look for it again rather than hold a dead handle.
 func (c *Cooler) check(err error) error {
 	if errors.Is(err, sanshoku.ErrGone) {
-		c.once.Do(func() {
-			_ = c.dev.Close()
-			close(c.gone)
-		})
+		c.went()
 	}
 	return err
+}
+
+// went closes the device and Gone, once.
+func (c *Cooler) went() {
+	c.once.Do(func() {
+		_ = c.dev.Close()
+		close(c.gone)
+	})
+}
+
+// ErrCannotReset is a cooler whose driver offers no reset, such as one on
+// Windows, where there is no usbfs.
+var ErrCannotReset = errors.New("this cooler cannot be reset")
+
+// Resets says whether the cooler can be reset (spec 088).
+func (c *Cooler) Resets() bool {
+	_, ok := c.dev.(sanshoku.Resetter)
+	return ok
+}
+
+/*
+Reset resets the cooler over USB (spec 088), as unplugging it would, and
+reports it gone, so the daemon looks for it again and puts back what it showed.
+
+No frame is cut in half: the driver holds the device's lock across a frame and
+across the reset, so a frame being drawn finishes first, and every one after
+the reset is ErrGone. The cooler is gone whether or not the reset succeeded,
+since the driver closed its handle before it asked.
+*/
+func (c *Cooler) Reset(ctx context.Context) error {
+	r, ok := c.dev.(sanshoku.Resetter)
+	if !ok {
+		return ErrCannotReset
+	}
+	err := r.Reset(ctx)
+	c.went()
+	if err != nil {
+		return fmt.Errorf("reset the cooler: %w", err)
+	}
+	return nil
 }

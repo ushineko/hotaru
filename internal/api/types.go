@@ -25,6 +25,7 @@ and a transcript reads as what someone meant.
 package api
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/ushineko/hotaru/internal/scenes"
@@ -467,6 +468,25 @@ type Status struct {
 
 	RulesFile  string   `json:"rules_file,omitempty"`
 	Remembered []string `json:"remembered,omitempty"`
+}
+
+/*
+ResetResponse is the body of POST /v1/devices/{name}/reset (spec 088): the
+device, whether it came back within the service's wait, and how long the reset
+and the wait took.
+*/
+type ResetResponse struct {
+	Device string `json:"device"`
+	Back   bool   `json:"back"`
+	TookMS int64  `json:"took_ms"`
+}
+
+// Words is the reset's outcome in one line, as the CLI and the window say it.
+func (r ResetResponse) Words() string {
+	if !r.Back {
+		return fmt.Sprintf("%s was reset and has not come back yet; hotaru is still looking for it.", r.Device)
+	}
+	return fmt.Sprintf("%s is back (%.1f s).", r.Device, float64(r.TookMS)/1000)
 }
 
 // RestoreResponse is the body of POST /v1/reconcile.

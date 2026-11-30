@@ -99,6 +99,12 @@ type Service struct {
 	// corrections are what was asked for and written to devices with a
 	// colour profile: see correct.go.
 	corrections corrections
+
+	// attached is closed when a cooler is next set, for a reset waiting for
+	// it to come back: see reset.go. Nil until somebody waits.
+	attached chan struct{}
+	// after is time.After, which a test replaces: see reset.go.
+	after func(time.Duration) <-chan time.Time
 }
 
 /*
@@ -165,6 +171,10 @@ argument.
 func (s *Service) SetCooler(c Cooler) {
 	s.mu.Lock()
 	s.cooler = c
+	if c != nil && s.attached != nil {
+		close(s.attached)
+		s.attached = nil
+	}
 	s.mu.Unlock()
 }
 
@@ -256,6 +266,7 @@ func New(cfg *config.Config) *Service {
 		cfg:       cfg,
 		processor: readings.NewCPU(), memory: readings.NewMemory(),
 		history: readings.NewHistory(),
+		after:   time.After,
 	}
 }
 

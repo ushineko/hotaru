@@ -32,7 +32,7 @@ func Commands() []*cobra.Command {
 		lightCommand(), sceneCommand(), keysCommand(), imageCommand(),
 		previewCommand(), statusCommand(), coolingCommand(), readingsCommand(),
 		screenCommand(), dashboardCommand(),
-		reconcileCommand(), reloadCommand(),
+		reconcileCommand(), reloadCommand(), deviceCommand(),
 	}
 }
 

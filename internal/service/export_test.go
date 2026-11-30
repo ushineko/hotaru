@@ -12,3 +12,10 @@ func SetFlashClock(now func() time.Time, wait func(context.Context, time.Duratio
 	flashNow, flashWait = now, wait
 	return func() { flashNow, flashWait = oldNow, oldWait }
 }
+
+// SetResetClock replaces how a reset waits for its device, for a test.
+func (s *Service) SetResetClock(after func(time.Duration) <-chan time.Time) {
+	s.mu.Lock()
+	s.after = after
+	s.mu.Unlock()
+}

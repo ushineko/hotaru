@@ -1,11 +1,16 @@
 package gui
 
 import (
+	"context"
 	"fmt"
 	"time"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/theme"
+	"fyne.io/fyne/v2/widget"
 	fd "github.com/ushineko/fynedesygn"
+	"github.com/ushineko/fynedesygn/shell"
 	"github.com/ushineko/fynedesygn/widgets"
 	"github.com/ushineko/hotaru/internal/api"
 )
@@ -17,7 +22,7 @@ It was a section of its own and was too small to be one: four readings about
 a device the same page already lists, with its own entry in the navigation.
 Folded in, it sits under the machine it belongs to.
 */
-func coolingCard(got Snapshot) fyne.CanvasObject {
+func coolingCard(got Snapshot, actions ...fyne.CanvasObject) fyne.CanvasObject {
 	if got.Cooling.Absent {
 		/*
 			Not an error, and drawn as such.
@@ -51,7 +56,46 @@ func coolingCard(got Snapshot) fyne.CanvasObject {
 	if got.Cooling.ScreenDetail != "" {
 		rows = append(rows, widgets.Note(got.Cooling.ScreenDetail, fd.StatusWarn))
 	}
+	rows = append(rows, actions...)
 	return widgets.Card(got.Cooling.Device, rows...)
+}
+
+/*
+resetCooler is the button that resets the cooler, as unplugging it would
+(spec 088), for a screen that has stopped drawing.
+
+It asks first. The panel goes dark and the ring goes out for about a second,
+which is alarming on a cooler if nobody said it would happen. The answer says
+whether the cooler came back, in the CLI's words.
+*/
+func resetCooler(sh *shell.Shell, client *api.Client, device string) fyne.CanvasObject {
+	button := widget.NewButtonWithIcon("Reset the cooler", theme.ViewRefreshIcon(), func() {
+		ask := dialog.NewConfirm("Reset "+device+"?",
+			"Its screen goes dark and its lights go out for about a second.\n"+
+				"hotaru then puts back what they were showing.",
+			func(yes bool) {
+				if !yes {
+					return
+				}
+				sh.Perform("resetting "+device, func(ctx context.Context) error {
+					done, err := client.Reset(ctx, device)
+					if err != nil {
+						return err //nolint:wrapcheck // the client names the request
+					}
+					status := fd.StatusGood
+					if !done.Back {
+						status = fd.StatusWarn
+					}
+					onScreen(func() { sh.Flash(done.Words(), status) })
+					return nil
+				})
+			}, sh.Window)
+		ask.SetConfirmText("Reset")
+		ask.SetDismissText("Cancel")
+		ask.Show()
+	})
+	button.Importance = widget.MediumImportance
+	return button
 }
 
 /*
