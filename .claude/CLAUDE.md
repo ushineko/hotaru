@@ -13,14 +13,16 @@ is enforced by a test, the test is named.
   process that touches the hardware; `hotaru` (CLI), `hotaru-gui` (Fyne
   window) and KDE global shortcuts are clients of it.
 - **Platforms**: Linux is complete. On Windows the service, CLI, window,
-  OpenRGB lighting and the AULA F75 work (specs 067, 071, 072); the Kraken,
-  readings, hotkeys and sleep/resume do not yet. Code shared by both is the
+  the AULA F75, and an MSI board's header and Corsair memory through the
+  PawnIO helper work (specs 067, 071, 072, 083); the Kraken, readings,
+  hotkeys and sleep/resume do not yet. Code shared by both is the
   default; a platform split is a `_windows.go`/`_unix.go` (or `_linux.go`)
   pair behind one API, not `runtime.GOOS` branches through the logic.
 - **Module**: `github.com/ushineko/hotaru`. Public repository, MIT.
-- **Lighting**: through an OpenRGB server for most devices. Devices that
-  only accept streamed frames (a sanshoku `lighting.Canvas`, the SteelSeries
-  Apex Pro TKL Gen 3 first) are drawn by hotaru itself (spec 060).
+- **Lighting**: every device is a sanshoku `lighting.Canvas` that hotaru
+  draws itself (specs 060 and 075). OpenRGB was removed in 2.0 (spec 076);
+  records and scenes made through it still apply through `formerly` and
+  the zone fit. hotaru supports what sanshoku drives.
 - **Device code lives in sanshoku** (`github.com/ushineko/sanshoku`): the
   Kraken's telemetry and LCD (spec 059) and canvas devices (spec 060). hotaru
   adapts what sanshoku returns; it does not talk to hidraw or usbfs itself.
@@ -51,8 +53,7 @@ is enforced by a test, the test is named.
   pinned by hash.
 - **One service layer.** `internal/host` is the only code that knows how
   hotaru was started (systemd, the Windows service manager, or a terminal).
-  `internal/services` is the only code that asks a service manager about
-  OpenRGB. Installing hotaru's own service is packaging's job (the AUR unit,
+  Installing hotaru's own service is packaging's job (the AUR unit,
   the fynstall installer), never the program's.
 - **Machine mode on Windows.** The installed service runs as
   `NT SERVICE\hotaru` and its files live in `%ProgramData%\hotaru`, with
@@ -117,8 +118,8 @@ GitHub Issues on this repository is the tracker. Labels: `bug`,
 
 - `make test` (`go test ./...`) **opens no device** and passes on a machine
   with no hardware. There are no live-test build tags.
-- Fakes carry only measured behaviour: `internal/openrgb.Fake` for the
-  OpenRGB server, `internal/cooler/coolertest` for the cooler,
+- Fakes carry only measured behaviour: `internal/cooler/coolertest` for
+  the cooler,
   `internal/canvas/canvastest` for canvas devices. Prefer extending one of
   these to adding a mock.
 - Live checks against real hardware are manual, run with someone watching
@@ -195,8 +196,9 @@ marketing language.
 - `make generate` works on Windows with mermaid-cli from npm and no
   Puppeteer browser download: set `PUPPETEER_EXECUTABLE_PATH` to Edge's
   `msedge.exe` first.
-- OpenRGB must be 1.1 or later (1.0 misroutes writes, #191), and on MSI
-  boards it must start after LibreHardwareMonitor (#197).
+- An MSI board's header and Corsair memory need PawnIO installed
+  (`winget install namazso.PawnIO`); the `hotaru-pawnio` helper service
+  reaches them through it.
 - Windows changes also run on Linux before merging (`make test`,
   `make lint`), since there is no CI.
 

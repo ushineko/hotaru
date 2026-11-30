@@ -4,6 +4,10 @@
 
 ## Status: INCOMPLETE
 
+Both PRs are merged (#216, the tests; #217, the deletion) and released in
+2.0.0. The one open criterion is the live run after PR 2, with someone
+watching.
+
 ## Executive Summary
 
 Written last.

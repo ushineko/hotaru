@@ -268,8 +268,8 @@ drivers.
 | 067 | Windows: the service, the CLI and the window build and run | **done** — [#190](https://github.com/ushineko/hotaru/issues/190) |
 | 071 | The AULA F75 | **done** — [#193](https://github.com/ushineko/hotaru/issues/193) |
 | 072 | Windows: a service at boot, and an installer | **done** — [#202](https://github.com/ushineko/hotaru/issues/202) |
-| 075 | Every device through sanshoku | in review — [#211](https://github.com/ushineko/hotaru/issues/211) |
-| 076 | OpenRGB removed | in review — [#215](https://github.com/ushineko/hotaru/issues/215) |
+| 075 | Every device through sanshoku | **done** — [#211](https://github.com/ushineko/hotaru/issues/211) |
+| 076 | OpenRGB removed | **merged** in 2.0; a live check with someone watching is open — [#215](https://github.com/ushineko/hotaru/issues/215) |
 | — | Windows: readings, hotkeys, the Kraken, sleep and resume | not started |
 
 
