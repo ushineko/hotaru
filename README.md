@@ -318,6 +318,16 @@ MIT. See [LICENSE](LICENSE).
 
 ## Changelog
 
+### Unreleased
+
+- **Share a Razer device with a battery reader**
+  ([sanshoku#126](https://github.com/ushineko/sanshoku/issues/126)). A Razer
+  device keeps one reply, and hotaru's lighting frames took the replies meant
+  for hayami's battery reads, so the mouse went missing from hayami. sanshoku
+  0.8.0 holds the lock Razer programs share around each request and its reply:
+  OpenRGB's named mutex on Windows, an `flock` on the node on Linux. A frame
+  whose lock is held for 25 ms is skipped and the next one is sent.
+
 ### 2.4.0 (2026-11-30)
 
 - **Reset the cooler when its screen stops drawing** (spec 088,
