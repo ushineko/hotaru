@@ -2,7 +2,7 @@
 
 *lights, cooler, action!*
 
-**Version**: 2.4.0
+**Version**: 2.4.1
 
 RGB lighting and AIO cooler control for Linux and Windows, as a CLI, a
 background service and a desktop GUI.
@@ -318,7 +318,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Changelog
 
-### Unreleased
+### 2.4.1 (2026-12-19)
 
 - **Share a Razer device with a battery reader**
   ([sanshoku#126](https://github.com/ushineko/sanshoku/issues/126)). A Razer
